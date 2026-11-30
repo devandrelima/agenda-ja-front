@@ -39,6 +39,25 @@ it('protege o painel sem sessão', async () => {
   )
 })
 
+it('abre o login do link e encaminha o cliente aos seus agendamentos', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (entrada: string) => {
+    if (entrada === '/api/auth/me') return resposta(null, 401)
+    if (entrada === '/api/auth/csrf') return resposta({ token: 'token-teste' })
+    if (entrada === '/api/auth/login') return resposta({ id: 2, nome: 'Maria', email: 'maria@exemplo.com', role: 'CLIENTE' })
+    if (entrada === '/api/clientes/me/agendamentos') return resposta([])
+    if (entrada === '/api/clientes/me') return resposta({ fotoUrl: null })
+    return resposta(null, 404)
+  }))
+  window.history.replaceState(null, '', '/login')
+  const usuario = userEvent.setup()
+  render(<App />)
+  await usuario.type(screen.getByLabelText('E-mail'), 'maria@exemplo.com')
+  await usuario.type(screen.getByLabelText('Senha'), 'senha-segura')
+  await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+  expect(await screen.findByRole('heading', { name: 'Seus agendamentos' })).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/meus-agendamentos')
+})
+
 it('autentica o gestor com CSRF, restaura o painel e encerra a sessão', async () => {
   const requisicoes = vi.fn(async (entrada: string) => {
     if (entrada === '/api/auth/me') return resposta(null, 401)

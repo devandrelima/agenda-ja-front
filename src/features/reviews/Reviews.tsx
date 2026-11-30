@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAutenticacao } from '../../app/useAutenticacao'
@@ -298,7 +299,7 @@ export function PaginaAvaliacoes({
           </p>
         )}
         {usarApi && avaliacoesRemotas == null && !erroCarregamento && (
-          <p className="reviews-feedback" role="status">Carregando comentários...</p>
+          <IndicadorCarregamento>Carregando comentários...</IndicadorCarregamento>
         )}
         {erroCarregamento && (
           <p className="reviews-feedback" role="alert">Não foi possível carregar os comentários.</p>

@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -137,7 +138,7 @@ export function PerfilCliente() {
           <h1 id="client-profile-title">Meu perfil</h1>
           <p>Edite suas informações pessoais.</p>
         </div>
-        {carregando && <p role="status">Carregando perfil...</p>}
+        {carregando && <IndicadorCarregamento>Carregando perfil...</IndicadorCarregamento>}
         {!carregando && (
           <form className="form client-profile-form" onSubmit={(evento) => void salvar(evento)}>
             <div className="client-photo-editor">

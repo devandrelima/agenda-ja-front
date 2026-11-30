@@ -1,8 +1,9 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useState } from 'react'
 import { useAutenticacao } from '../../app/useAutenticacao'
 import { listarProfissionais, type Profissional } from '../../data/professionals'
 import { rotuloDoStatus } from '../../domain/appointmentStatus'
-import { Button, Card, Empty } from '../../design-system/ui'
+import { Button, Card } from '../../design-system/ui'
 import {
   chaveDeHoje,
   diasDaSemana,
@@ -124,7 +125,7 @@ export function Agenda() {
             </Button>
           </div>
         ) : agendamentos === null ? (
-          <Empty>Carregando agenda...</Empty>
+          <IndicadorCarregamento>Carregando agenda...</IndicadorCarregamento>
         ) : (
           <>
             {atualizacaoFalhou && (

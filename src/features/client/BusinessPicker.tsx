@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../../design-system/ui'
@@ -84,7 +85,7 @@ export function EscolherNegocioParaAgendar() {
           />
         </label>
         {erro && <p className="auth-error" role="alert">{erro}</p>}
-        {carregando && <p role="status">Carregando negócios...</p>}
+        {carregando && <IndicadorCarregamento>Carregando negócios...</IndicadorCarregamento>}
         {jaAgendados.length > 0 && (
           <section aria-labelledby="previous-businesses-title">
             <h2 id="previous-businesses-title">Já fiz agendamento</h2>

@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useContext, useEffect, useState, type ReactElement } from 'react'
 import {
   Link,
@@ -85,9 +86,8 @@ export function PaginaEstabelecimentoPublico() {
 
   if (resultado?.publicId !== publicId)
     return (
-      <main className="public-state" role="status">
-        Carregando estabelecimento...
-      </main>
+      <main className="public-state"><IndicadorCarregamento>Carregando estabelecimento...
+      </IndicadorCarregamento></main>
     )
 
   if (resultado.erro || !resultado.estabelecimento)
@@ -155,9 +155,8 @@ export function PaginaConfirmacaoPublica() {
   if (!valido) return <ErroLinkPublico mensagem="Agendamento não encontrado." />
   if (resultado?.chave !== chave)
     return (
-      <main className="public-state" role="status">
-        Carregando agendamento...
-      </main>
+      <main className="public-state"><IndicadorCarregamento>Carregando agendamento...
+      </IndicadorCarregamento></main>
     )
   if (resultado.erro || !resultado.detalhes)
     return <ErroLinkPublico mensagem={resultado.erro || 'Agendamento não encontrado.'} />
@@ -217,9 +216,8 @@ export function PaginaAvaliacoesPublicas() {
 
   if (resultado?.publicId !== publicId)
     return (
-      <main className="public-state" role="status">
-        Carregando avaliações...
-      </main>
+      <main className="public-state"><IndicadorCarregamento>Carregando avaliações...
+      </IndicadorCarregamento></main>
     )
 
   if (resultado.erro) return <ErroLinkPublico mensagem={resultado.erro} />
@@ -290,9 +288,8 @@ function useServicosDoEstabelecimento(
   if (resultado?.publicId !== publicId)
     return {
       tela: (
-        <main className="public-state" role="status">
-          Carregando serviços...
-        </main>
+        <main className="public-state"><IndicadorCarregamento>Carregando serviços...
+        </IndicadorCarregamento></main>
       ),
     }
 

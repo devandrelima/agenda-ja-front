@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -199,7 +200,7 @@ function DialogoFolgas({
             </div>
           </div>
         ) : !disponibilidade ? (
-          <p role="status">Carregando folgas...</p>
+          <IndicadorCarregamento>Carregando folgas...</IndicadorCarregamento>
         ) : (
           <div className="form">
             <div className="day-off-list">
@@ -641,7 +642,7 @@ export function Profissionais() {
             </div>
           </Card>
         ) : (
-          <p role="status">Carregando horários...</p>
+          <IndicadorCarregamento>Carregando horários...</IndicadorCarregamento>
         )}
         {profissional && confirmandoId === profissional.id &&
           createPortal(
@@ -703,7 +704,7 @@ export function Profissionais() {
         {!carregando && !erroLista && <Button onClick={abrirCadastro}>Novo profissional</Button>}
       </header>
       {carregando ? (
-        <p role="status">Carregando profissionais...</p>
+        <IndicadorCarregamento>Carregando profissionais...</IndicadorCarregamento>
       ) : erroLista ? (
         <Card>
           <p className="auth-error" role="alert">

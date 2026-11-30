@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { caminhos } from '../../app/paths'
@@ -83,7 +84,7 @@ export function Clientes() {
         <h1>Clientes</h1>
       </header>
       {carregando ? (
-        <p role="status">Carregando clientes...</p>
+        <IndicadorCarregamento>Carregando clientes...</IndicadorCarregamento>
       ) : erro ? (
         <Card>
           <p className="auth-error" role="alert">
@@ -198,7 +199,7 @@ export function ClienteDetalhe() {
         ← Voltar para clientes
       </Link>
       {idValido && carregando ? (
-        <p role="status">Carregando histórico...</p>
+        <IndicadorCarregamento>Carregando histórico...</IndicadorCarregamento>
       ) : erroExibido || !cliente ? (
         <Card>
           <p className="auth-error" role="alert">

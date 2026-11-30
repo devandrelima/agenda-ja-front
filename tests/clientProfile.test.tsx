@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -82,6 +82,24 @@ it('valida o e-mail antes de enviar', async () => {
   await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Informe um e-mail válido.')
   expect(chamadas.some((c) => c.metodo === 'PUT')).toBe(false)
+})
+
+it('permite selecionar foto e valida nome e telefone', async () => {
+  const user = userEvent.setup()
+  renderizar()
+  const nome = await screen.findByLabelText('Nome completo')
+  await user.clear(nome)
+  fireEvent.submit(nome.closest('form')!)
+  expect(screen.getByRole('alert')).toHaveTextContent('Informe seu nome completo')
+  await user.type(nome, 'Ana Souza')
+  await user.clear(screen.getByLabelText('Telefone/WhatsApp'))
+  fireEvent.submit(nome.closest('form')!)
+  expect(screen.getByRole('alert')).toHaveTextContent('Informe um celular válido')
+  await user.type(screen.getByLabelText('Telefone/WhatsApp'), '85999998888')
+  await user.upload(document.querySelector('input[type="file"]')!, new File(['foto'], 'foto.png', { type: 'image/png' }))
+  expect(await screen.findByAltText('Foto de perfil')).toHaveAttribute('src', expect.stringContaining('data:image/png;base64,'))
+  await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+  expect(await screen.findByText('Informações atualizadas com sucesso.')).toBeInTheDocument()
 })
 
 it('só desativa a conta depois da confirmação e volta ao login', async () => {

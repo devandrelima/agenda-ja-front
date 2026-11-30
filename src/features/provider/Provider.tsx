@@ -1,8 +1,10 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { caminhos } from '../../app/paths'
 import { useAutenticacao } from '../../app/useAutenticacao'
 import { buscarDashboard, type DashboardResumo, type ProximoAtendimento } from '../../data/operational'
+import { alterarStatusAgendamento, type NovoStatusAgendamento } from '../../data/agendamentos'
 import { prepararCapa } from '../../data/businessCover'
 import { buscarEstabelecimentoAdmin, buscarIdentificadorPublico, buscarStatusWhatsApp, salvarConfiguracao, urlQrCodeWhatsApp } from '../../data/publicEstablishment'
 import imagemPlaceholder from '../../assets/placeholder-imagem.svg'
@@ -118,6 +120,8 @@ function ProximosAtendimentos({
   hoje,
   aoTentarNovamente,
   aoAbrir,
+  aoAlterarStatus,
+  alterandoId,
 }: {
   /** `null` enquanto carrega. */
   atendimentos: ProximoAtendimento[] | null
@@ -125,6 +129,8 @@ function ProximosAtendimentos({
   hoje: string
   aoTentarNovamente: () => void
   aoAbrir: (id: number) => void
+  aoAlterarStatus: (id: number, status: NovoStatusAgendamento) => void
+  alterandoId: number | null
 }) {
   return (
     <Card>
@@ -137,18 +143,15 @@ function ProximosAtendimentos({
           </Button>
         </div>
       ) : atendimentos === null ? (
-        <Empty>Carregando atendimentos...</Empty>
+        <IndicadorCarregamento>Carregando atendimentos...</IndicadorCarregamento>
       ) : atendimentos.length === 0 ? (
         <Empty>Nenhum atendimento previsto para hoje.</Empty>
       ) : (
         atendimentos.map((agendamento) => {
           const dia = agendamento.horarioInicio.slice(0, 10)
           return (
-            <article
-              className="appointment"
-              key={agendamento.agendamentoId}
-              {...propsDeAbrir(() => aoAbrir(agendamento.agendamentoId))}
-            >
+            <article className="appointment" key={agendamento.agendamentoId}>
+              <div className="appointment-open" {...propsDeAbrir(() => aoAbrir(agendamento.agendamentoId))}>
               <time>{agendamento.horarioInicio.slice(11, 16)}</time>
               <div className="info">
                 <strong>{agendamento.clienteNome}</strong>
@@ -158,6 +161,12 @@ function ProximosAtendimentos({
                 </p>
               </div>
               <Badge status={rotuloDoStatus(agendamento.status)} />
+              </div>
+              {(agendamento.status === 'AGUARDANDO_CONFIRMACAO' || agendamento.status === 'CONFIRMADO') && (
+                <Button type="button" variant="secondary" disabled={alterandoId !== null} onClick={() => aoAlterarStatus(agendamento.agendamentoId, agendamento.status === 'CONFIRMADO' ? 'CONCLUIDO' : 'CONFIRMADO')}>
+                  {alterandoId === agendamento.agendamentoId ? 'Salvando...' : agendamento.status === 'CONFIRMADO' ? 'Concluir' : 'Confirmar Aqui'}
+                </Button>
+              )}
             </article>
           )
         })
@@ -320,8 +329,10 @@ function LogoDoNegocio() {
         <h2>Logo do negócio</h2>
         <p className="muted">Aparece ao lado do nome na página pública e na escolha de agendamento.</p>
         <input ref={campoArquivo} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher logo do negócio" onChange={(evento) => void escolherLogo(evento)} />
-        <Button type="button" variant="secondary" disabled={salvando} onClick={() => campoArquivo.current?.click()}>{salvando ? 'Salvando...' : (logo ? 'Trocar logo' : 'Adicionar logo')}</Button>
-        {logo && <Button type="button" variant="secondary" disabled={salvando} onClick={() => void removerLogo()}>Remover logo</Button>}
+        <div className="business-logo-actions">
+          <Button type="button" variant="secondary" disabled={salvando} onClick={() => campoArquivo.current?.click()}>{salvando ? 'Salvando...' : (logo ? 'Trocar logo' : 'Adicionar logo')}</Button>
+          {logo && <Button type="button" variant="secondary" disabled={salvando} onClick={() => void removerLogo()}>Remover logo</Button>}
+        </div>
         {erro && <p className="auth-error" role="alert">{erro}</p>}
       </div>
       {logo ? <img className="business-logo-preview" src={logo} alt="Logo do negócio" /> : <span className="business-logo-preview business-logo-placeholder" aria-hidden="true">Logo</span>}
@@ -481,6 +492,8 @@ export function Dashboard() {
   const [resumo, definirResumo] = useState<DashboardResumo | null>(null)
   const [erroDashboard, definirErroDashboard] = useState('')
   const [versaoDashboard, definirVersaoDashboard] = useState(0)
+  const [alterandoId, definirAlterandoId] = useState<number | null>(null)
+  const [erroAlteracao, definirErroAlteracao] = useState('')
 
   useEffect(() => () => window.clearTimeout(temporizadorAviso.current), [])
 
@@ -508,6 +521,20 @@ export function Dashboard() {
   }, [estabelecimentoId, hoje, versaoDashboard])
   const reserva = useReservaAberta(estabelecimentoId, () => definirVersaoDashboard((versao) => versao + 1))
   const numero = (valor: number | undefined) => valor ?? '—'
+
+  async function alterarStatus(id: number, status: NovoStatusAgendamento) {
+    if (estabelecimentoId == null || alterandoId !== null) return
+    definirAlterandoId(id)
+    definirErroAlteracao('')
+    try {
+      await alterarStatusAgendamento(estabelecimentoId, id, status)
+      definirVersaoDashboard((versao) => versao + 1)
+    } catch (falha) {
+      definirErroAlteracao(falha instanceof Error ? falha.message : 'Não foi possível atualizar o agendamento.')
+    } finally {
+      definirAlterandoId(null)
+    }
+  }
 
   async function copiarLinkDoNegocio() {
     if (sessao?.estabelecimentoId == null) {
@@ -613,12 +640,15 @@ export function Dashboard() {
         ))}
       </div>
       <section className="section dashboard-section">
+        {erroAlteracao && <p className="auth-error" role="alert">{erroAlteracao}</p>}
         <ProximosAtendimentos
           atendimentos={resumo?.proximosAtendimentos ?? (erroDashboard ? [] : null)}
           erro={erroDashboard}
           hoje={hoje}
           aoTentarNovamente={() => definirVersaoDashboard((versao) => versao + 1)}
           aoAbrir={reserva.abrir}
+          aoAlterarStatus={(id, status) => void alterarStatus(id, status)}
+          alterandoId={alterandoId}
         />
       </section>
       {reserva.modal}

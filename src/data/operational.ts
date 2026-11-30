@@ -27,6 +27,14 @@ export type ServicoPopular = {
   quantidadeAgendamentos: number
 }
 
+export type ClienteDoServico = { agendamentoId: number; clienteNome: string; dataHoraInicio: string; status: string }
+
+export async function buscarClientesDoServico(estabelecimentoId: number, servicoId: number, dataInicio: string, dataFim: string) {
+  const parametros = new URLSearchParams({ dataInicio, dataFim })
+  const resposta = await requisitar(`/api/admin/estabelecimentos/${estabelecimentoId}/relatorios/servicos/${servicoId}/clientes?${parametros}`)
+  return resposta.json() as Promise<ClienteDoServico[]>
+}
+
 export type RelatorioOperacional = {
   dataInicio: string
   dataFim: string
@@ -34,6 +42,7 @@ export type RelatorioOperacional = {
   faturamentoConcluidos: number
   taxaConfirmacao: number
   servicosMaisPopulares: ServicoPopular[]
+  agendamentosPorDia: { data: string; quantidade: number }[]
 }
 
 export async function buscarDashboard(estabelecimentoId: number, data: string) {

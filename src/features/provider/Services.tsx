@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useAutenticacao } from '../../app/useAutenticacao'
@@ -257,7 +258,7 @@ export function Servicos() {
           }
         />
       ) : carregando ? (
-        <p role="status">Carregando serviços...</p>
+        <IndicadorCarregamento>Carregando serviços...</IndicadorCarregamento>
       ) : erroLista ? (
         <Card>
           <p className="auth-error" role="alert">

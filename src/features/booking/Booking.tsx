@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { repositorioMock } from '../../data/mockRepository'
@@ -309,7 +310,7 @@ function MensagemDeCarga({
   carregamento: Carregamento<unknown>
   texto: string
 }) {
-  if (carregamento.carregando) return <p role="status">{texto}</p>
+  if (carregamento.carregando) return <IndicadorCarregamento>{texto}</IndicadorCarregamento>
   if (!carregamento.erro) return null
   return (
     <>

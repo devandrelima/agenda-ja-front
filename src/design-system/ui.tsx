@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, PropsWithChildren } from 'react'
 import { formatarTelefone } from '../domain/contact'
 import './ui.css'
+export function Carregamento({ children }: PropsWithChildren) {
+  return <span className="loading"><span className="loading-spinner" aria-hidden="true" /><span role="status">{children}</span></span>
+}
+
 export function Logo() {
   return (
     <div className="logo" aria-label="AgendaJá">

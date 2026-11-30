@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAutenticacao } from '../../app/useAutenticacao'
 import {
@@ -104,7 +105,7 @@ export function DadosDoNegocio() {
         )}
       </div>
 
-      {carregando && !dados && <p role="status">Carregando dados do negócio...</p>}
+      {carregando && !dados && <IndicadorCarregamento>Carregando dados do negócio...</IndicadorCarregamento>}
       {erroCarga && (
         <div className="business-profile-error">
           <p className="auth-error" role="alert">

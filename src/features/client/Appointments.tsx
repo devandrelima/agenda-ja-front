@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { useContext, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Badge, Logo } from '../../design-system/ui'
@@ -101,7 +102,7 @@ export function MeusAgendamentos() {
           <p>Acompanhe os detalhes das suas reservas.</p>
         </div>
 
-        {carregando && <p role="status">Carregando agendamentos...</p>}
+        {carregando && <IndicadorCarregamento>Carregando agendamentos...</IndicadorCarregamento>}
         {erro && <p className="auth-error" role="alert">{erro}</p>}
         {!carregando && !erro && <ul className="client-appointments-list" aria-label="Lista de agendamentos">
           {ordenarMeusAgendamentos(agendamentos).map((agendamento) => (
@@ -157,7 +158,7 @@ export function DetalheDoAgendamento() {
   }, [agendamentoId])
 
   if (carregando)
-    return <main className="client-appointments-page"><section className="client-appointments-shell client-empty"><p role="status">Carregando agendamento...</p></section></main>
+    return <main className="client-appointments-page"><section className="client-appointments-shell client-empty"><IndicadorCarregamento>Carregando agendamento...</IndicadorCarregamento></section></main>
 
   if (!agendamento)
     return (

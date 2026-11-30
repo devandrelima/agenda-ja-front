@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../design-system/ui'
 import { useState } from 'react'
 import type { FormEvent, PropsWithChildren } from 'react'
 import {
@@ -436,9 +437,8 @@ function RotaProtegida({ children }: PropsWithChildren) {
   const { sessao, carregando } = useAutenticacao()
   if (carregando)
     return (
-      <main className="auth" role="status">
-        Carregando sessão...
-      </main>
+      <main className="auth"><IndicadorCarregamento>Carregando sessão...
+      </IndicadorCarregamento></main>
     )
   if (sessao?.role !== 'GESTOR') return <Navigate to={caminhos.login} replace />
   return children
@@ -449,9 +449,8 @@ function RotaCliente({ children }: PropsWithChildren) {
   const localizacao = useLocation()
   if (carregando)
     return (
-      <main className="auth" role="status">
-        Carregando sessão...
-      </main>
+      <main className="auth"><IndicadorCarregamento>Carregando sessão...
+      </IndicadorCarregamento></main>
     )
   if (sessao?.role !== 'CLIENTE') {
     // avisos de perfil sobrevivem ao redirecionamento causado pelo fim da sessão

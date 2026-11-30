@@ -1,3 +1,4 @@
+import { Carregamento as IndicadorCarregamento } from '../../design-system/ui'
 import { Fragment, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Badge, Button } from '../../design-system/ui'
@@ -169,7 +170,7 @@ export function DetalhesDaReserva({
             </div>
           </>
         ) : !reserva ? (
-          <p className="muted">Carregando reserva...</p>
+          <IndicadorCarregamento>Carregando reserva...</IndicadorCarregamento>
         ) : reagendando ? (
           <ReagendarReserva
             fonte={fonte}
